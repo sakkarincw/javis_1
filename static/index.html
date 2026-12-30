@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. // Tactical Personal AI HUD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Prompt:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="hud-grid-bg"></div>
+  <div class="scanline"></div>
+
+  <!-- TOP HUD HEADER -->
+  <header class="hud-header">
+    <div class="brand-cluster">
+      <div class="arc-mini-icon"></div>
+      <div>
+        <div class="brand-title">J.A.R.V.I.S. <span class="version-tag">MARK VII // OS-AGENT</span></div>
+        <div class="brand-subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+      </div>
+    </div>
+
+    <div class="header-telemetry">
+      <div class="hud-pill" id="activeModelBadge">
+        <span class="dot online"></span>
+        <span id="providerDisplay">OPENAI // GPT-4O</span>
+      </div>
+      <div class="hud-pill" id="apiKeyStatusBadge">
+        <span class="dot warn" id="apiKeyDot"></span>
+        <span id="apiKeyStatusText">API KEY REQUIRED</span>
+      </div>
+      <div class="hud-clock" id="hudClock">00:00:00</div>
+    </div>
+
+    <div class="header-actions">
+      <button class="hud-btn movie-btn" id="handsFreeBtn" title="เปิดโหมดคุยต่อเนื่องเหมือนในหนัง (Hands-Free Voice Mode)">
+        🎬 HANDS-FREE: <span id="handsFreeLabel">OFF</span>
+      </button>
+      <button class="hud-btn" id="voiceMuteBtn" title="สลับเสียงพูดของ J.A.R.V.I.S.">
+        🔊 VOICE: <span id="voiceModeLabel">BROWSER</span>
+      </button>
+      <button class="hud-btn primary" id="openSettingsBtn">
+        ⚙️ CONFIG / API KEY
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN SCI-FI DASHBOARD -->
+  <main class="hud-main">
+
+    <!-- LEFT PANEL: MAC TELEMETRY & QUICK PROTOCOLS -->
+    <section class="hud-panel left-panel">
+      <div class="panel-block">
+        <div class="panel-header">
+          <span>💻 MACOS SYSTEM TELEMETRY</span>
+          <span class="mono-tag" id="hostTag">DARWIN // ARM64</span>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="metric-item">
+            <div class="metric-top">
+              <span>CPU LOAD</span>
+              <span class="mono-val" id="cpuVal">0%</span>
+            </div>
+            <div class="hud-progress"><div class="hud-bar" id="cpuBar" style="width: 0%"></div></div>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-top">
+              <span>MEMORY (RAM)</span>
+              <span class="mono-val" id="ramVal">0 / 0 GB</span>
+            </div>
+            <div class="hud-progress"><div class="hud-bar" id="ramBar" style="width: 0%"></div></div>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-top">
+              <span>STORAGE DISK</span>
+              <span class="mono-val" id="diskVal">0 / 0 GB</span>
+            </div>
+            <div class="hud-progress"><div class="hud-bar" id="diskBar" style="width: 0%"></div></div>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-top">
+              <span>POWER CORE (BATTERY)</span>
+              <span class="mono-val" id="battVal">100%</span>
+            </div>
+            <div class="hud-progress"><div class="hud-bar" id="battBar" style="width: 100%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-block">
+        <div class="panel-header">
+          <span>⚡ TACTICAL PROTOCOLS</span>
+          <span class="mono-tag">QUICK EXEC</span>
+        </div>
+        <div class="protocol-grid">
+          <button class="protocol-btn" data-prompt="ขอ Daily Briefing สรุปสภาพอากาศ งานที่ต้องทำวันนี้ สถานะเครื่อง และข่าวเด่นให้หน่อย">
+            ☀️ Daily Briefing
+          </button>
+          <button class="protocol-btn" data-prompt="เช็คสถานะเครื่อง Mac แบตเตอรี่ CPU และ RAM ตอนนี้ให้ละเอียดหน่อย">
+            🖥️ System Status
+          </button>
+          <button class="protocol-btn" data-prompt="สลับโหมดมืด Dark Mode ของเครื่อง Mac ให้หน่อย">
+            🌓 Toggle Dark Mode
+          </button>
+          <button class="protocol-btn" data-prompt="เปิดเพลง Iron Man AC/DC ใน YouTube ให้หน่อย">
+            🎵 Play Iron Man BGM
+          </button>
+          <button class="protocol-btn" data-prompt="เปิดแอป Notes ให้หน่อย">
+            📝 Open Mac Notes
+          </button>
+          <button class="protocol-btn" data-prompt="ค้นหาและสรุปข่าวเทคโนโลยีและ AI ที่น่าสนใจในวันนี้ให้หน่อย">
+            🌐 AI & Tech News
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-block flex-grow">
+        <div class="panel-header">
+          <span>🛠️ AGENT TOOL LOGS</span>
+          <span class="mono-tag">LIVE TRACE</span>
+        </div>
+        <div class="tool-log-list" id="toolLogList">
+          <div class="empty-hint">Waiting for agent tool execution...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER PANEL: ARC REACTOR CORE & HOLOGRAPHIC COMMS -->
+    <section class="hud-panel center-panel">
+      <!-- ARC REACTOR VISUALIZER -->
+      <div class="reactor-stage">
+        <div class="reactor-wrapper" id="reactorWrapper">
+          <div class="ring ring-outer"></div>
+          <div class="ring ring-middle"></div>
+          <div class="ring ring-inner"></div>
+          <canvas id="reactorCanvas" width="220" height="220"></canvas>
+          <div class="reactor-center-label" id="reactorStateLabel">STANDBY</div>
+        </div>
+        <div class="reactor-substatus" id="reactorSubstatus">
+          กดปุ่ม 🎙️ เพื่อสั่งงานด้วยเสียง หรือพิมพ์คำสั่งด้านล่าง
+        </div>
+      </div>
+
+      <!-- CHAT MESSAGES STREAM -->
+      <div class="chat-stream" id="chatStream">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- COMMAND INPUT BAR -->
+      <div class="command-bar">
+        <button class="mic-btn" id="micBtn" title="คลิกเพื่อพูดสั่งงาน (Speech-to-Text)">
+          <span id="micIcon">🎙️</span>
+        </button>
+        <button class="lang-btn" id="sttLangBtn" title="เปลี่ยนภาษาไมโครโฟน (ไทย / อังกฤษ)">
+          TH
+        </button>
+        <input
+          type="text"
+          id="chatInput"
+          class="chat-input"
+          placeholder="สั่งงาน J.A.R.V.I.S. เช่น 'จำไว้ว่าฉันชอบกินอเมริกาโน่ไม่หวาน' หรือ 'เปิดแอป Notes ให้หน่อย'..."
+          autocomplete="off"
+        />
+        <button class="send-btn" id="sendBtn">SEND ⚡</button>
+        <button class="clear-btn" id="clearChatBtn" title="ล้างประวัติแชท">🗑️</button>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: TASKS & NEURAL MEMORY BANK -->
+    <section class="hud-panel right-panel">
+      <!-- TASKS SECTION -->
+      <div class="panel-block half-height">
+        <div class="panel-header">
+          <span>📅 TACTICAL TASKS & SCHEDULE</span>
+          <span class="mono-tag" id="taskCountTag">0 PENDING</span>
+        </div>
+
+        <form class="quick-add-form" id="addTaskForm">
+          <input type="text" id="newTaskTitle" placeholder="+ เพิ่มงานใหม่..." required />
+          <select id="newTaskPriority">
+            <option value="normal">NORMAL</option>
+            <option value="high">HIGH</option>
+            <option value="urgent">URGENT</option>
+          </select>
+          <button type="submit">ADD</button>
+        </form>
+
+        <div class="item-list" id="taskList"></div>
+      </div>
+
+      <!-- LONG-TERM MEMORY SECTION -->
+      <div class="panel-block half-height">
+        <div class="panel-header">
+          <span>🧠 NEURAL MEMORY BANK</span>
+          <span class="mono-tag" id="memoryCountTag">0 RECORDS</span>
+        </div>
+
+        <form class="quick-add-form" id="addMemoryForm">
+          <input type="text" id="newMemoryContent" placeholder="+ บันทึกความจำ/โน้ต..." required />
+          <select id="newMemoryCategory">
+            <option value="general">GENERAL</option>
+            <option value="preference">PREF</option>
+            <option value="work">WORK</option>
+            <option value="idea">IDEA</option>
+          </select>
+          <button type="submit">SAVE</button>
+        </form>
+
+        <div class="item-list" id="memoryList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SETTINGS / CONFIGURATION MODAL -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="hud-modal">
+      <div class="modal-header">
+        <h2>⚙️ J.A.R.V.I.S. CORE CONFIGURATION</h2>
+        <button class="close-modal-btn" id="closeSettingsBtn">✕</button>
+      </div>
+
+      <form id="settingsForm" class="settings-form">
+        <div class="form-group">
+          <label>AI BRAIN PROVIDER (เลือกค่าย AI หลัก)</label>
+          <select id="cfgProvider">
+            <option value="openai">OpenAI (GPT-4o / GPT-4o-mini)</option>
+            <option value="anthropic">Anthropic Claude (Claude 3.7 / 3.5 Sonnet)</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>OPENAI API KEY</label>
+            <input type="password" id="cfgOpenaiKey" placeholder="sk-..." autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label>OPENAI MODEL</label>
+            <select id="cfgOpenaiModel">
+              <option value="gpt-4o">gpt-4o (ฉลาดที่สุด แนะนำ)</option>
+              <option value="gpt-4o-mini">gpt-4o-mini (เร็วและประหยัด)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>ANTHROPIC CLAUDE API KEY</label>
+            <input type="password" id="cfgAnthropicKey" placeholder="sk-ant-..." autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label>CLAUDE MODEL</label>
+            <select id="cfgAnthropicModel">
+              <option value="claude-3-7-sonnet-latest">claude-3-7-sonnet-latest</option>
+              <option value="claude-3-5-sonnet-latest">claude-3-5-sonnet-latest</option>
+              <option value="claude-3-5-haiku-latest">claude-3-5-haiku-latest</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>คำเรียกคุณ (USER TITLE)</label>
+            <input type="text" id="cfgUserTitle" placeholder="Sir, Boss, หรือชื่อคุณ" />
+          </div>
+          <div class="form-group">
+            <label>เมืองสำหรับเช็คสภาพอากาศ (CITY)</label>
+            <input type="text" id="cfgCity" placeholder="Bangkok" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>ระบบเสียงพูดตอบกลับ (VOICE ENGINE)</label>
+            <select id="cfgVoiceMode">
+              <option value="browser">Browser Speech Synthesis (ฟรี ไม่ใช้โควตา API)</option>
+              <option value="openai_tts">OpenAI Neural TTS (เสียงสมจริง ต้องมี OpenAI Key)</option>
+              <option value="macos_say">macOS Native Voice (เสียงจากระบบเครื่อง Mac)</option>
+              <option value="muted">Muted (ปิดเสียงพูด อ่านข้อความอย่างเดียว)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>OPENAI TTS VOICE</label>
+            <select id="cfgOpenaiVoice">
+              <option value="onyx">Onyx (เสียงทุ้มสุขุมสไตล์ J.A.R.V.I.S.)</option>
+              <option value="echo">Echo (เสียงนุ่มนวล)</option>
+              <option value="alloy">Alloy (เสียงมาตรฐาน)</option>
+              <option value="nova">Nova (เสียงผู้หญิงสดใส)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="hud-btn" id="cancelSettingsBtn">CANCEL</button>
+          <button type="submit" class="hud-btn primary">💾 SAVE CONFIGURATION</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

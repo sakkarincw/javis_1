@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A.E.G.I.S. // AI Rover Bot IoT Command Center & 3D Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand-cluster">
+      <div class="core-reactor">
+        <div class="reactor-ring"></div>
+        <div class="reactor-core"></div>
+      </div>
+      <div>
+        <div class="brand-title">A.E.G.I.S. <span class="badge-version">ROVER OS v4.2</span></div>
+        <div class="brand-subtitle">Autonomous Emotional &amp; Guided Intelligent System // Digital Twin &amp; ESP32 Bridge</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="cockpit">
+        <span class="tab-dot"></span> 🕹️ COCKPIT &amp; 3D SIMULATOR
+      </button>
+      <button class="nav-tab" data-tab="hardware">
+        <span class="tab-dot"></span> 🛠️ ชุดอุปกรณ์แนะนำ (BOM) &amp; โค้ด ESP32
+      </button>
+      <button class="nav-tab" data-tab="settings">
+        <span class="tab-dot"></span> ⚙️ ตั้งค่า AI &amp; ฮาร์ดแวร์จริง
+      </button>
+    </nav>
+
+    <div class="status-cluster">
+      <div class="telemetry-pill" id="conn-pill">
+        <span class="pulse-dot online"></span>
+        <span id="conn-type-label">VIRTUAL SIMULATOR</span>
+      </div>
+      <div class="telemetry-pill">
+        <span>🔋</span>
+        <span id="top-battery">96.4%</span>
+        <span class="sub-val" id="top-voltage">(12.4V)</span>
+      </div>
+      <div class="telemetry-pill">
+        <span>📶</span>
+        <span id="top-rssi">-42 dBm</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="tab-cockpit" class="tab-view active">
+    <div class="cockpit-grid">
+
+      <section class="panel-col left-col">
+        <div class="cyber-card oled-card">
+          <div class="card-header">
+            <span class="card-title">👀 จอหน้าหุ่นยนต์ (1.3" OLED FACE DISPLAY)</span>
+            <span class="card-tag" id="emotion-badge">CYBER</span>
+          </div>
+          <div class="oled-bezel">
+            <canvas id="oled-face-canvas" width="380" height="210"></canvas>
+            <div class="oled-scanlines"></div>
+          </div>
+          <div class="oled-custom-bar">
+            <input type="text" id="custom-oled-input" placeholder="พิมพ์ข้อความขึ้นจอ OLED หุ่นยนต์..." maxlength="32" />
+            <button id="btn-send-oled" class="cyber-btn sm">ส่งขึ้นจอ</button>
+          </div>
+
+          <div class="sub-label">เปลี่ยนอารมณ์บนหน้าจอหุ่นยนต์ (EMOTION MATRIX)</div>
+          <div class="emotion-grid">
+            <button class="emo-btn active" data-emo="CYBER">🤖 Cyber</button>
+            <button class="emo-btn" data-emo="HAPPY">😊 Happy</button>
+            <button class="emo-btn" data-emo="LOVE">😍 Love</button>
+            <button class="emo-btn" data-emo="WINK">😉 Wink</button>
+            <button class="emo-btn" data-emo="CURIOUS">🧐 Curious</button>
+            <button class="emo-btn" data-emo="SURPRISED">😲 Shock</button>
+            <button class="emo-btn" data-emo="SCANNING">🎯 Scan</button>
+            <button class="emo-btn" data-emo="ANGRY">😠 Fierce</button>
+            <button class="emo-btn" data-emo="SLEEPY">😴 Sleepy</button>
+          </div>
+        </div>
+
+        <div class="cyber-card radar-card">
+          <div class="card-header">
+            <span class="card-title">📡 เรดาร์ 360° LiDAR &amp; เซนเซอร์ระยะทาง</span>
+            <span class="card-tag" id="front-dist-tag">185.0 CM</span>
+          </div>
+          <div class="radar-body">
+            <canvas id="lidar-radar-canvas" width="200" height="200"></canvas>
+            <div class="sensor-readouts">
+              <div class="sensor-stat">
+                <span class="stat-label">ระยะด้านหน้า (Ultrasonic)</span>
+                <span class="stat-value cyan" id="val-ultrasonic">185.0 cm</span>
+              </div>
+              <div class="sensor-stat">
+                <span class="stat-label">เลเซอร์ฝั่งซ้าย (ToF L)</span>
+                <span class="stat-value" id="val-tof-l">210.0 cm</span>
+              </div>
+              <div class="sensor-stat">
+                <span class="stat-label">เลเซอร์ฝั่งขวา (ToF R)</span>
+                <span class="stat-value" id="val-tof-r">195.0 cm</span>
+              </div>
+              <div class="sensor-stat">
+                <span class="stat-label">พิกัดหุ่นยนต์ (X, Z)</span>
+                <span class="stat-value mono" id="val-pose">0.00, 0.00 m</span>
+              </div>
+              <div class="sensor-stat">
+                <span class="stat-label">เข็มทิศ / ความเร็ว</span>
+                <span class="stat-value mono" id="val-kinematics">0° | 0.0 m/s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-col center-col">
+        <div class="cyber-card viewport-card">
+          <div class="viewport-hud-top">
+            <div class="hud-left">
+              <span class="hud-badge live">● 3D DIGITAL TWIN</span>
+              <span class="hud-badge" id="hud-mode-badge">MODE: MANUAL</span>
+              <span class="hud-badge" id="hud-odom-badge">ODOMETRY: 0.0m</span>
+            </div>
+            <div class="hud-right">
+              <button class="hud-cam-btn active" data-cam="CHASE">🎥 มุมมองตามหลัง (Chase)</button>
+              <button class="hud-cam-btn" data-cam="FPV">👁️ กล้องหน้าหุ่น (FPV)</button>
+              <button class="hud-cam-btn" data-cam="ORBIT">🛸 มุมสูง (Orbit)</button>
+              <button class="hud-cam-btn" id="btn-spawn-obs" title="วางสิ่งกีดขวางเพิ่มในสนาม">➕ วางสิ่งกีดขวาง</button>
+              <button class="hud-cam-btn" id="btn-reset-pose" title="รีเซ็ตตำแหน่งหุ่นกลับจุดเริ่มต้น">🔄 รีเซ็ตตำแหน่ง</button>
+            </div>
+          </div>
+
+          <div id="three-viewport" class="three-container">
+            <div id="fpv-reticle" class="fpv-overlay hidden">
+              <div class="crosshair-ring"></div>
+              <div class="fpv-telemetry-text">AI VISION LOCK // OV2640 STREAM</div>
+            </div>
+          </div>
+
+          <div class="mode-selector-bar">
+            <span class="bar-label">โหมดการขับเคลื่อนอัตโนมัติ:</span>
+            <button class="mode-btn active" data-mode="MANUAL">🕹️ บังคับเอง (Manual)</button>
+            <button class="mode-btn" data-mode="PATROL">🧭 ลาดตระเวนหลบของ (Auto Patrol)</button>
+            <button class="mode-btn" data-mode="SENTRY">🛡️ ป้อมยามตรวจจับ (Sentry Guard)</button>
+            <button class="mode-btn" data-mode="DANCE">💃 เต้นโชว์ไฟ RGB (Cyber Dance)</button>
+            <button class="mode-btn" data-mode="RETURN_HOME">⚡ กลับแท่นชาร์จ (Return Home)</button>
+          </div>
+        </div>
+
+        <div class="cyber-card ai-console-card">
+          <div class="card-header">
+            <span class="card-title">🧠 สั่งงานหุ่นยนต์ด้วยเสียงและ AI (AI NEURAL COMMANDER)</span>
+            <div class="quick-prompts">
+              <button class="chip-btn" data-prompt="ลาดตระเวนสำรวจรอบห้องให้หน่อย">🧭 สั่งลาดตระเวน</button>
+              <button class="chip-btn" data-prompt="เต้นโชว์พร้อมเปิดไฟเท่ๆ เลย!">💃 สั่งเต้นโชว์</button>
+              <button class="chip-btn" data-prompt="เข้าโหมดเฝ้ายามระวังภัย">🛡️ เฝ้ายาม</button>
+              <button class="chip-btn" data-prompt="รายงานสถานะแบตเตอรี่และเซนเซอร์">📊 เช็คสถานะ</button>
+              <button class="chip-btn" data-prompt="กลับฐานชาร์จไฟเดี๋ยวนี้">⚡ กลับแท่นชาร์จ</button>
+            </div>
+          </div>
+          <div id="ai-chat-feed" class="ai-chat-feed">
+            <div class="chat-bubble assistant">
+              <span class="bubble-sender">A.E.G.I.S. ROVER</span>
+              <p>สวัสดีครับเจ้านาย! ระบบหุ่นยนต์ A.E.G.I.S. พร้อมรับคำสั่งแล้วครับ กดปุ่ม WASD ขับหุ่น, ลากจอยสติ๊กขวา หรือพิมพ์/พูดสั่งงานผมได้เลยครับ!</p>
+            </div>
+          </div>
+          <form id="ai-command-form" class="ai-input-row">
+            <button type="button" id="btn-voice-mic" class="mic-btn" title="สั่งงานด้วยเสียงพูด (Web Speech API)">🎤</button>
+            <input type="text" id="ai-command-input" placeholder="พิมพ์หรือกดไมค์พูดสั่งหุ่น เช่น 'เดินหน้าไปสำรวจ', 'เต้นโชว์หน่อย', 'เลี้ยวซ้าย'..." autocomplete="off" />
+            <button type="submit" class="cyber-btn primary">ส่งคำสั่ง AI ⚡</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel-col right-col">
+        <div class="cyber-card drive-card">
+          <div class="card-header">
+            <span class="card-title">🕹️ รีโมทบังคับขับเคลื่อน (DRIVE CONTROL)</span>
+            <span class="card-tag">WASD / ลากจอยสติ๊ก</span>
+          </div>
+
+          <div class="joystick-zone">
+            <div id="joystick-base" class="joystick-base">
+              <div class="joystick-crosshair-h"></div>
+              <div class="joystick-crosshair-v"></div>
+              <div id="joystick-stick" class="joystick-stick"></div>
+            </div>
+          </div>
+
+          <div class="dpad-row">
+            <button class="dpad-btn" data-drive="forward">▲ เดินหน้า (W)</button>
+            <div class="dpad-mid">
+              <button class="dpad-btn" data-drive="left">◀ หมุนซ้าย (A)</button>
+              <button class="dpad-btn stop-btn" id="btn-emergency-stop">■ หยุด (SPACE)</button>
+              <button class="dpad-btn" data-drive="right">หมุนขวา (D) ▶</button>
+            </div>
+            <button class="dpad-btn" data-drive="backward">▼ ถอยหลัง (S)</button>
+          </div>
+
+          <div class="wheel-bars">
+            <div class="wheel-meter">
+              <span>ล้อซ้าย (L-PWM)</span>
+              <strong id="val-pwm-l">0%</strong>
+            </div>
+            <div class="wheel-meter">
+              <span>ล้อขวา (R-PWM)</span>
+              <strong id="val-pwm-r">0%</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="cyber-card gimbal-card">
+          <div class="card-header">
+            <span class="card-title">🎯 คอหุ่นยนต์ Pan-Tilt &amp; อุปกรณ์เสริม</span>
+            <button id="btn-center-head" class="cyber-btn xs">มองตรงกลาง</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>หันคอซ้าย-ขวา (Head Pan Servo)</span>
+              <span id="val-head-pan" class="mono">0°</span>
+            </div>
+            <input type="range" id="slider-pan" min="-75" max="75" value="0" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>ก้ม-เงยหน้าจอ (Head Tilt Servo)</span>
+              <span id="val-head-tilt" class="mono">5°</span>
+            </div>
+            <input type="range" id="slider-tilt" min="-25" max="40" value="5" />
+          </div>
+
+          <div class="peripherals-grid">
+            <button id="toggle-headlight" class="periph-btn active">💡 ไฟหน้า LED: ON</button>
+            <button id="toggle-laser" class="periph-btn">🔴 เลเซอร์ชี้เป้า: OFF</button>
+          </div>
+
+          <div class="color-picker-row">
+            <span>ไฟใต้ท้องรถ (RGB Underglow):</span>
+            <div class="color-swatches">
+              <button class="swatch active" data-color="#00f2fe" style="background:#00f2fe"></button>
+              <button class="swatch" data-color="#ff0055" style="background:#ff0055"></button>
+              <button class="swatch" data-color="#10b981" style="background:#10b981"></button>
+              <button class="swatch" data-color="#a855f7" style="background:#a855f7"></button>
+              <button class="swatch" data-color="#f59e0b" style="background:#f59e0b"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cyber-card log-card">
+          <div class="card-header">
+            <span class="card-title">📟 SYSTEM TELEMETRY LOGS</span>
+            <span class="card-tag" id="cpu-temp-tag">CPU 43.5°C</span>
+          </div>
+          <div id="telemetry-log-list" class="log-list"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <main id="tab-hardware" class="tab-view">
+    <div class="hardware-layout">
+      <div class="cyber-card bom-section">
+        <div class="card-header">
+          <span class="card-title">🛒 จัดสเปกชุดอุปกรณ์สร้างหุ่นยนต์ A.E.G.I.S. Rover ของจริง (งบรวม ~1,400 - 2,200 บาท)</span>
+          <span class="card-tag">หาซื้อได้ใน Shopee / Lazada / ร้านอิเล็กทรอนิกส์ทั่วไป</span>
+        </div>
+        <p class="section-desc">
+          รายการอุปกรณ์ด้านล่างนี้ออกแบบมาให้เข้าชุดกัน 100% กับระบบจำลองที่คุณกำลังเล่นอยู่ เมื่อซื้ออุปกรณ์มาต่อตามผังสายไฟและอัปโหลดโค้ดด้านขวา หุ่นยนต์จริงจะซิงค์เข้ากับหน้าเว็บนี้ทันที!
+        </p>
+        <div id="bom-container" class="bom-container"></div>
+
+        <div class="wiring-box">
+          <h3>🔌 ผังการต่อสายไฟ (ESP32 Pinout Wiring Cheat Sheet)</h3>
+          <table class="wiring-table">
+            <thead>
+              <tr>
+                <th>โมดูลอุปกรณ์</th>
+                <th>ขาของโมดูล</th>
+                <th>ต่อเข้าขา ESP32</th>
+                <th>หมายเหตุ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>จอ 1.3" OLED I2C</strong></td>
+                <td>SDA / SCL / VCC / GND</td>
+                <td><code>GPIO 21</code> (SDA), <code>GPIO 22</code> (SCL), 3.3V, GND</td>
+                <td>แสดงผลดวงตาอนิเมะ + ข้อความสถานะ</td>
+              </tr>
+              <tr>
+                <td><strong>บอร์ดขับมอเตอร์ TB6612 / L298N</strong></td>
+                <td>ENA, IN1, IN2, IN3, IN4, ENB</td>
+                <td><code>GPIO 14, 27, 26, 25, 33, 32</code></td>
+                <td>ควบคุมความเร็ว PWM ล้อซ้ายและล้อขวา</td>
+              </tr>
+              <tr>
+                <td><strong>เซอร์โวคอหุ่น Pan / Tilt</strong></td>
+                <td>Signal Pan / Signal Tilt</td>
+                <td><code>GPIO 19</code> (Pan), <code>GPIO 23</code> (Tilt)</td>
+                <td>ใช้ไฟ 5V จากบอร์ดแปลงไฟ LM2596</td>
+              </tr>
+              <tr>
+                <td><strong>วัดระยะ Ultrasonic HC-SR04</strong></td>
+                <td>TRIG / ECHO</td>
+                <td><code>GPIO 5</code> (TRIG), <code>GPIO 18</code> (ECHO)</td>
+                <td>ใช้วัดระยะหลบสิ่งกีดขวางอัตโนมัติ</td>
+              </tr>
+              <tr>
+                <td><strong>ไฟหน้า LED &amp; เลเซอร์</strong></td>
+                <td>LED+ / LASER+</td>
+                <td><code>GPIO 2</code> (ไฟหน้า), <code>GPIO 4</code> (เลเซอร์)</td>
+                <td>สั่งเปิด-ปิดจากหน้าเว็บหรือสั่งด้วยเสียง</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cyber-card firmware-section">
+        <div class="card-header">
+          <span class="card-title">💻 โค้ดเฟิร์มแวร์ ESP32 พร้อมใช้งาน (Arduino C++ Firmware)</span>
+          <button id="btn-copy-firmware" class="cyber-btn primary sm">📋 คัดลอกโค้ด ESP32</button>
+        </div>
+        <p class="section-desc">
+          โค้ดนี้มีระบบวาดดวงตาหุ่นยนต์กระพริบตาบนจอ OLED, ขับมอเตอร์ล้อซ้าย-ขวา, หันเซอร์โวคอหุ่น และเชื่อม Wi-Fi คุยกับเซิร์ฟเวอร์นี้แบบ Real-time
+        </p>
+        <pre id="firmware-code-block" class="code-block">กำลังโหลดโค้ดเฟิร์มแวร์...</pre>
+      </div>
+    </div>
+  </main>
+
+  <main id="tab-settings" class="tab-view">
+    <div class="settings-container">
+      <div class="cyber-card settings-card">
+        <div class="card-header">
+          <span class="card-title">⚙️ ตั้งค่าระบบ AI &amp; การเชื่อมต่อบอร์ด ESP32 จริง</span>
+          <span class="card-tag">CONFIGURATION</span>
+        </div>
+
+        <form id="settings-form" class="settings-form">
+          <div class="form-group">
+            <label>โหมดการทำงานของระบบ (Operation Mode)</label>
+            <div class="mode-radio-row">
+              <button type="button" id="btn-mode-sim" class="cyber-btn active">🖥️ โหมดจำลอง 3D บนคอมฯ (Virtual Simulator)</button>
+              <button type="button" id="btn-mode-hw" class="cyber-btn">🤖 โหมดเชื่อมต่อบอร์ด ESP32 จริง (Hardware Link)</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>OpenAI API Key (ตัวเลือกเสริม - ถ้าไม่ใส่ ระบบใช้สมองกล AI ภาษาไทยในตัวได้ทันที)</label>
+            <input type="password" id="set-openai-key" placeholder="sk-..." />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>ชื่อ Wi-Fi บ้านของคุณ (สำหรับใส่ในโค้ด ESP32 อัตโนมัติ)</label>
+              <input type="text" id="set-wifi-ssid" placeholder="MyHomeWiFi" />
+            </div>
+            <div class="form-group">
+              <label>รหัสผ่าน Wi-Fi</label>
+              <input type="text" id="set-wifi-pass" placeholder="12345678" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>IP Address ของคอมพิวเตอร์เครื่องนี้ (ให้ ESP32 ยิงข้อมูลกลับมา)</label>
+              <input type="text" id="set-server-ip" placeholder="192.168.1.100" />
+            </div>
+            <div class="form-group">
+              <label>เสียงพูดสังเคราะห์ของหุ่นยนต์ (Robot Voice TTS)</label>
+              <select id="set-voice-enabled">
+                <option value="true">🔊 เปิดเสียงพูดโต้ตอบ (Web Speech Synthesizer)</option>
+                <option value="false">🔇 ปิดเสียงพูด</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="cyber-btn primary">💾 บันทึกการตั้งค่า &amp; อัปเดตโค้ด ESP32</button>
+            <span id="settings-save-msg" class="save-msg"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
